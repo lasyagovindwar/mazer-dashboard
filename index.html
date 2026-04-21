@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexaCore Analytics — Dashboard</title>
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <!-- Google Fonts: Sora + DM Sans -->
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <!-- ApexCharts -->
+  <link href="https://cdn.jsdelivr.net/npm/apexcharts@3.49.0/dist/apexcharts.css" rel="stylesheet" />
+
+  <style>
+    /* ==============================
+       DESIGN TOKENS
+    ============================== */
+    :root {
+      --primary:        #5b4cff;
+      --primary-soft:   #ede9ff;
+      --primary-glow:   rgba(91,76,255,0.18);
+      --accent:         #00d4aa;
+      --accent-soft:    #e0faf5;
+      --warning:        #f59e0b;
+      --danger:         #ef4444;
+      --success:        #10b981;
+
+      --sidebar-bg:     #0f0e1a;
+      --sidebar-width:  260px;
+      --sidebar-text:   rgba(255,255,255,0.72);
+      --sidebar-active: #ffffff;
+      --sidebar-hover:  rgba(255,255,255,0.08);
+
+      --bg:             #f4f5fb;
+      --card-bg:        #ffffff;
+      --card-border:    rgba(0,0,0,0.06);
+      --text-primary:   #111128;
+      --text-muted:     #7b7c8d;
+      --border:         #e9eaf2;
+
+      --font-head:      'Sora', sans-serif;
+      --font-body:      'DM Sans', sans-serif;
+      --font-mono:      'DM Mono', monospace;
+      --radius:         14px;
+      --radius-sm:      8px;
+      --shadow-sm:      0 2px 8px rgba(0,0,0,0.06);
+      --shadow-md:      0 8px 32px rgba(0,0,0,0.08);
+      --shadow-lg:      0 20px 60px rgba(0,0,0,0.12);
+      --transition:     0.22s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    [data-theme="dark"] {
+      --bg:             #0c0c18;
+      --card-bg:        #161628;
+      --card-border:    rgba(255,255,255,0.07);
+      --text-primary:   #f0f0ff;
+      --text-muted:     #8b8ca0;
+      --border:         rgba(255,255,255,0.08);
+      --primary-soft:   rgba(91,76,255,0.2);
+      --accent-soft:    rgba(0,212,170,0.15);
+    }
+
+    /* ==============================
+       BASE
+    ============================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      transition: background var(--transition), color var(--transition);
+      overflow-x: hidden;
+    }
+
+    /* ==============================
+       SIDEBAR
+    ============================== */
+    #sidebar {
+      position: fixed;
+      top: 0; left: 0;
+      width: var(--sidebar-width);
+      height: 100vh;
+      background: var(--sidebar-bg);
+      display: flex;
+      flex-direction: column;
+      z-index: 1000;
+      transition: transform var(--transition), width var(--transition);
+      overflow: hidden;
+    }
+
+    #sidebar.collapsed { width: 70px; }
+
+    .sidebar-brand {
+      padding: 22px 20px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      min-height: 72px;
+    }
+
+    .brand-logo {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: 14px;
+      color: #fff;
+      flex-shrink: 0;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: opacity var(--transition), width var(--transition);
+    }
+
+    .brand-name {
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 15px;
+      color: #ffffff;
+      white-space: nowrap;
+      letter-spacing: -0.3px;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: rgba(255,255,255,0.4);
+      white-space: nowrap;
+    }
+
+    #sidebar.collapsed .brand-text { opacity: 0; width: 0; }
+
+    .sidebar-nav { flex: 1; overflow-y: auto; padding: 16px 12px; scrollbar-width: none; }
+    .sidebar-nav::-webkit-scrollbar { display: none; }
+
+    .nav-section-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.28);
+      padding: 14px 8px 6px;
+      white-space: nowrap;
+      transition: opacity var(--transition);
+    }
+
+    #sidebar.collapsed .nav-section-label { opacity: 0; }
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      color: var(--sidebar-text);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: background var(--transition), color var(--transition);
+      white-space: nowrap;
+      position: relative;
+      margin-bottom: 2px;
+    }
+
+    .sidebar-link:hover {
+      background: var(--sidebar-hover);
+      color: var(--sidebar-active);
+    }
+
+    .sidebar-link.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 18px rgba(91,76,255,0.4);
+    }
+
+    .sidebar-link i {
+      font-size: 17px;
+      width: 22px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .sidebar-link .link-text {
+      transition: opacity var(--transition);
+    }
+
+    #sidebar.collapsed .link-text { opacity: 0; width: 0; overflow: hidden; }
+
+    .nav-badge {
+      margin-left: auto;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 20px;
+      transition: opacity var(--transition);
+    }
+
+    .sidebar-link.active .nav-badge {
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+    }
+
+    #sidebar.collapsed .nav-badge { opacity: 0; }
+
+    .sidebar-footer {
+      padding: 14px 12px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .sidebar-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+
+    .sidebar-user:hover { background: var(--sidebar-hover); }
+
+    .user-avatar-sm {
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 12px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .sidebar-user-info { overflow: hidden; transition: opacity var(--transition); }
+    #sidebar.collapsed .sidebar-user-info { opacity: 0; width: 0; }
+
+    .user-name-sm {
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .user-role-sm {
+      font-size: 11px;
+      color: rgba(255,255,255,0.4);
+      white-space: nowrap;
+    }
+
+    /* ==============================
+       MAIN CONTENT
+    ============================== */
+    #main-content {
+      margin-left: var(--sidebar-width);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: margin-left var(--transition);
+    }
+
+    body.sidebar-collapsed #main-content { margin-left: 70px; }
+
+    /* ==============================
+       TOPBAR
+    ============================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 0 28px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transition: background var(--transition), border-color var(--transition);
+    }
+
+    .topbar-toggle {
+      background: none;
+      border: none;
+      width: 36px; height: 36px;
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background var(--transition), color var(--transition);
+      font-size: 18px;
+    }
+
+    .topbar-toggle:hover { background: var(--bg); color: var(--primary); }
+
+    .topbar-search {
+      flex: 1;
+      max-width: 340px;
+      position: relative;
+    }
+
+    .topbar-search input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px 8px 38px;
+      font-family: var(--font-body);
+      font-size: 13.5px;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .topbar-search input::placeholder { color: var(--text-muted); }
+    .topbar-search input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); }
+
+    .topbar-search i {
+      position: absolute;
+      left: 12px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+
+    .topbar-btn {
+      background: none;
+      border: none;
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-muted);
+      cursor: pointer;
+      position: relative;
+      transition: background var(--transition), color var(--transition);
+      font-size: 17px;
+    }
+
+    .topbar-btn:hover { background: var(--bg); color: var(--primary); }
+
+    .notif-dot {
+      position: absolute;
+      top: 7px; right: 7px;
+      width: 8px; height: 8px;
+      background: var(--danger);
+      border-radius: 50%;
+      border: 2px solid var(--card-bg);
+    }
+
+    .topbar-divider {
+      width: 1px; height: 28px;
+      background: var(--border);
+      margin: 0 4px;
+    }
+
+    .topbar-user {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+
+    .topbar-user:hover { background: var(--bg); }
+
+    .topbar-avatar {
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 12px;
+      color: #fff;
+    }
+
+    .topbar-user-info { display: flex; flex-direction: column; }
+    .topbar-user-name { font-size: 13px; font-weight: 600; color: var(--text-primary); line-height: 1.2; }
+    .topbar-user-role { font-size: 11px; color: var(--text-muted); }
+
+    /* ==============================
+       PAGE CONTENT
+    ============================== */
+    .page-content {
+      flex: 1;
+      padding: 28px;
+    }
+
+    .page-header {
+      margin-bottom: 24px;
+    }
+
+    .page-title {
+      font-family: var(--font-head);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.4px;
+      margin: 0;
+    }
+
+    .page-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* ==============================
+       CARDS
+    ============================== */
+    .card-custom {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 22px;
+      transition: background var(--transition), border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+    }
+
+    .card-custom:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    /* ==============================
+       STAT CARDS
+    ============================== */
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      position: relative;
+      overflow: hidden;
+      transition: background var(--transition), border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+
+    .stat-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+
+    .stat-card.primary::before { background: linear-gradient(90deg, var(--primary), #a78bfa); }
+    .stat-card.success::before { background: linear-gradient(90deg, var(--success), var(--accent)); }
+    .stat-card.warning::before { background: linear-gradient(90deg, var(--warning), #fb923c); }
+    .stat-card.danger::before  { background: linear-gradient(90deg, var(--danger), #f43f5e); }
+
+    .stat-icon-wrap {
+      width: 46px; height: 46px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      margin-bottom: 14px;
+    }
+
+    .stat-icon-wrap.primary { background: var(--primary-soft); color: var(--primary); }
+    .stat-icon-wrap.success { background: var(--accent-soft); color: var(--success); }
+    .stat-icon-wrap.warning { background: #fef3c7; color: var(--warning); }
+    .stat-icon-wrap.danger  { background: #fee2e2; color: var(--danger); }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-family: var(--font-head);
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.8px;
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+
+    .stat-trend {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 20px;
+    }
+
+    .stat-trend.up { background: #d1fae5; color: #065f46; }
+    .stat-trend.down { background: #fee2e2; color: #991b1b; }
+
+    [data-theme="dark"] .stat-trend.up { background: rgba(16,185,129,0.15); color: #34d399; }
+    [data-theme="dark"] .stat-trend.down { background: rgba(239,68,68,0.15); color: #fc7676; }
+
+    /* ==============================
+       CHARTS
+    ============================== */
+    #chart-revenue { min-height: 300px; }
+    #chart-traffic { min-height: 240px; }
+
+    /* ==============================
+       TABLE
+    ============================== */
+    .table-custom {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    .table-custom thead th {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      background: var(--bg);
+    }
+
+    .table-custom thead th:first-child { border-radius: var(--radius-sm) 0 0 0; }
+    .table-custom thead th:last-child  { border-radius: 0 var(--radius-sm) 0 0; }
+
+    .table-custom tbody tr {
+      transition: background var(--transition);
+    }
+
+    .table-custom tbody tr:hover { background: var(--bg); }
+
+    .table-custom tbody td {
+      padding: 13px 14px;
+      font-size: 13.5px;
+      color: var(--text-primary);
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .table-custom tbody tr:last-child td { border-bottom: none; }
+
+    /* ==============================
+       BADGES / STATUS
+    ============================== */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .status-badge::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+    }
+
+    .status-badge.completed { background: #d1fae5; color: #065f46; }
+    .status-badge.completed::before { background: #10b981; }
+    .status-badge.pending { background: #fef3c7; color: #92400e; }
+    .status-badge.pending::before { background: var(--warning); }
+    .status-badge.failed { background: #fee2e2; color: #991b1b; }
+    .status-badge.failed::before { background: var(--danger); }
+    .status-badge.active { background: var(--primary-soft); color: var(--primary); }
+    .status-badge.active::before { background: var(--primary); }
+    .status-badge.warning { background: #fef3c7; color: #92400e; }
+    .status-badge.warning::before { background: var(--warning); }
+
+    [data-theme="dark"] .status-badge.completed { background: rgba(16,185,129,0.15); color: #34d399; }
+    [data-theme="dark"] .status-badge.pending { background: rgba(245,158,11,0.15); color: #fbbf24; }
+    [data-theme="dark"] .status-badge.failed { background: rgba(239,68,68,0.15); color: #fc7676; }
+    [data-theme="dark"] .status-badge.active { background: var(--primary-soft); color: #a5b4fc; }
+    [data-theme="dark"] .status-badge.warning { background: rgba(245,158,11,0.15); color: #fbbf24; }
+
+    /* ==============================
+       AVATAR INITIAL CHIPS
+    ============================== */
+    .avatar-chip {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 12px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    /* ==============================
+       NOTIFICATION PANEL
+    ============================== */
+    .notif-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      transition: background var(--transition);
+      cursor: pointer;
+    }
+
+    .notif-item:hover { background: var(--bg); }
+
+    .notif-icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .notif-icon.success { background: var(--accent-soft); color: var(--success); }
+    .notif-icon.warning { background: #fef3c7; color: var(--warning); }
+    .notif-icon.info    { background: var(--primary-soft); color: var(--primary); }
+    .notif-icon.danger  { background: #fee2e2; color: var(--danger); }
+
+    [data-theme="dark"] .notif-icon.info    { background: rgba(91,76,255,0.2); color: #a5b4fc; }
+    [data-theme="dark"] .notif-icon.success { background: rgba(0,212,170,0.15); color: #34d399; }
+    [data-theme="dark"] .notif-icon.warning { background: rgba(245,158,11,0.15); color: #fbbf24; }
+    [data-theme="dark"] .notif-icon.danger  { background: rgba(239,68,68,0.15); color: #fc7676; }
+
+    .notif-text {
+      font-size: 13px;
+      color: var(--text-primary);
+      font-weight: 500;
+      line-height: 1.4;
+    }
+
+    .notif-time {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* ==============================
+       TEAM CARD
+    ============================== */
+    .team-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      transition: background var(--transition);
+      cursor: pointer;
+    }
+
+    .team-card:hover { background: var(--bg); }
+
+    .team-avatar {
+      width: 42px; height: 42px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 13px;
+      color: #fff;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .online-dot {
+      position: absolute;
+      bottom: -1px; right: -1px;
+      width: 11px; height: 11px;
+      border-radius: 50%;
+      background: var(--success);
+      border: 2px solid var(--card-bg);
+    }
+
+    .team-info { flex: 1; min-width: 0; }
+
+    .team-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .team-role {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .team-meta {
+      text-align: right;
+    }
+
+    .team-tasks {
+      font-size: 13px;
+      font-weight: 700;
+      font-family: var(--font-head);
+      color: var(--text-primary);
+    }
+
+    .team-tasks-label {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    /* ==============================
+       TRAFFIC SOURCE BARS
+    ============================== */
+    .traffic-item { margin-bottom: 14px; }
+
+    .traffic-label-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .traffic-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .traffic-pct {
+      font-size: 13px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+    }
+
+    .traffic-bar {
+      height: 8px;
+      background: var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .traffic-bar-fill {
+      height: 100%;
+      border-radius: 20px;
+      transition: width 1s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    /* ==============================
+       SECTION HEADER
+    ============================== */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      font-family: var(--font-head);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.2px;
+    }
+
+    .section-link {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--primary);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: gap var(--transition);
+    }
+
+    .section-link:hover { gap: 7px; color: var(--primary); }
+
+    /* ==============================
+       FOOTER
+    ============================== */
+    .dashboard-footer {
+      padding: 20px 28px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* ==============================
+       LOADING SKELETON
+    ============================== */
+    .skeleton {
+      background: linear-gradient(90deg, var(--border) 25%, var(--bg) 50%, var(--border) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 6px;
+    }
+
+    @keyframes shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* ==============================
+       MOBILE OVERLAY
+    ============================== */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 999;
+    }
+
+    /* ==============================
+       RESPONSIVE
+    ============================== */
+    @media (max-width: 1024px) {
+      #sidebar {
+        transform: translateX(-100%);
+        width: var(--sidebar-width) !important;
+      }
+
+      #sidebar.mobile-open {
+        transform: translateX(0);
+      }
+
+      .sidebar-overlay.active { display: block; }
+
+      #main-content { margin-left: 0 !important; }
+    }
+
+    @media (max-width: 576px) {
+      .page-content { padding: 16px; }
+      .topbar { padding: 0 16px; }
+      .topbar-search { display: none; }
+      .stat-value { font-size: 22px; }
+      .dashboard-footer { flex-direction: column; gap: 6px; text-align: center; }
+    }
+
+    /* ==============================
+       ANIMATIONS
+    ============================== */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-in {
+      animation: fadeInUp 0.45s ease both;
+    }
+
+    .animate-delay-1 { animation-delay: 0.05s; }
+    .animate-delay-2 { animation-delay: 0.10s; }
+    .animate-delay-3 { animation-delay: 0.15s; }
+    .animate-delay-4 { animation-delay: 0.20s; }
+    .animate-delay-5 { animation-delay: 0.25s; }
+
+    /* ==============================
+       MISC UTILITIES
+    ============================== */
+    .font-mono { font-family: var(--font-mono); }
+    .text-primary-brand { color: var(--primary) !important; }
+    .fw-700 { font-weight: 700; }
+    .fw-800 { font-weight: 800; }
+    .card-title-lg {
+      font-family: var(--font-head);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .growth-positive { color: var(--success); }
+    .growth-negative { color: var(--danger); }
+
+    .product-name {
+      font-weight: 600;
+      font-size: 13.5px;
+      color: var(--text-primary);
+    }
+
+    .product-cat {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .amount-cell {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      font-size: 13px;
+    }
+
+    /* scrollbar for tables */
+    .table-wrapper {
+      overflow-x: auto;
+      border-radius: var(--radius);
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- Mobile Sidebar Overlay -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- ========================
+     SIDEBAR
+======================== -->
+<div id="sidebar">
+  <!-- Brand -->
+  <div class="sidebar-brand">
+    <div class="brand-logo">NC</div>
+    <div class="brand-text">
+      <span class="brand-name">NexaCore</span>
+      <span class="brand-sub">Analytics Suite</span>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+
+    <a href="index.html" class="sidebar-link active">
+      <i class="bi bi-grid-1x2-fill"></i>
+      <span class="link-text">Dashboard</span>
+    </a>
+
+    <a href="analytics.html" class="sidebar-link">
+      <i class="bi bi-bar-chart-line-fill"></i>
+      <span class="link-text">Analytics</span>
+      <span class="nav-badge">New</span>
+    </a>
+
+    <a href="products.html" class="sidebar-link">
+      <i class="bi bi-box-seam-fill"></i>
+      <span class="link-text">Products</span>
+    </a>
+
+    <a href="orders.html" class="sidebar-link">
+      <i class="bi bi-receipt-cutoff"></i>
+      <span class="link-text">Orders</span>
+      <span class="nav-badge">12</span>
+    </a>
+
+    <div class="nav-section-label">Management</div>
+
+    <a href="users.html" class="sidebar-link">
+      <i class="bi bi-people-fill"></i>
+      <span class="link-text">Users</span>
+    </a>
+
+    <a href="projects.html" class="sidebar-link">
+      <i class="bi bi-kanban-fill"></i>
+      <span class="link-text">Projects</span>
+    </a>
+
+    <a href="reports.html" class="sidebar-link">
+      <i class="bi bi-file-earmark-bar-graph-fill"></i>
+      <span class="link-text">Reports</span>
+    </a>
+
+    <div class="nav-section-label">Settings</div>
+
+    <a href="settings.html" class="sidebar-link">
+      <i class="bi bi-gear-fill"></i>
+      <span class="link-text">Settings</span>
+    </a>
+
+    <a href="auth-login.html" class="sidebar-link">
+      <i class="bi bi-box-arrow-right"></i>
+      <span class="link-text">Sign Out</span>
+    </a>
+  </nav>
+
+  <!-- User Footer -->
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="user-avatar-sm">LG</div>
+      <div class="sidebar-user-info">
+        <div class="user-name-sm">Lasya Govindwar</div>
+        <div class="user-role-sm">Full Stack Lead</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================
+     MAIN CONTENT
+======================== -->
+<div id="main-content">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <button class="topbar-toggle" id="sidebarToggle" title="Toggle Sidebar">
+      <i class="bi bi-list"></i>
+    </button>
+
+    <div class="topbar-search">
+      <i class="bi bi-search"></i>
+      <input type="text" placeholder="Search anything…" id="globalSearch" />
+    </div>
+
+    <div class="topbar-actions">
+
+      <!-- Dark Mode Toggle -->
+      <button class="topbar-btn" id="themeToggle" title="Toggle Dark Mode">
+        <i class="bi bi-moon-fill" id="themeIcon"></i>
+      </button>
+
+      <!-- Notifications -->
+      <button class="topbar-btn" title="Notifications" id="notifBtn">
+        <i class="bi bi-bell-fill"></i>
+        <span class="notif-dot"></span>
+      </button>
+
+      <div class="topbar-divider"></div>
+
+      <!-- User -->
+      <div class="topbar-user">
+        <div class="topbar-avatar">LG</div>
+        <div class="topbar-user-info d-none d-md-flex">
+          <span class="topbar-user-name">Lasya G.</span>
+          <span class="topbar-user-role">Admin</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- PAGE CONTENT -->
+  <main class="page-content">
+
+    <!-- Page Header -->
+    <div class="page-header animate-in">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+        <div>
+          <h1 class="page-title">Dashboard Overview</h1>
+          <p class="page-subtitle">Welcome back, Lasya — here's what's happening today.</p>
+        </div>
+        <div class="d-flex gap-2">
+          <select class="form-select form-select-sm" style="width:auto;background:var(--card-bg);border:1px solid var(--border);color:var(--text-primary);border-radius:10px;font-size:13px;padding:7px 14px;">
+            <option>Last 30 Days</option>
+            <option>Last 7 Days</option>
+            <option>Last Quarter</option>
+            <option>This Year</option>
+          </select>
+          <button class="btn btn-sm" style="background:var(--primary);color:#fff;border-radius:10px;font-size:13px;padding:7px 16px;font-weight:600;border:none;">
+            <i class="bi bi-download me-1"></i> Export
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stat Cards Row -->
+    <div class="row g-3 mb-4" id="statCards">
+      <!-- JS renders here -->
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row g-3 mb-4">
+      <!-- Revenue Chart (Main) -->
+      <div class="col-12 col-xl-8 animate-in animate-delay-3">
+        <div class="card-custom h-100">
+          <div class="section-header">
+            <div>
+              <div class="section-title">Revenue vs Expenses</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Full year monthly comparison</div>
+            </div>
+            <div class="d-flex gap-2 align-items-center">
+              <span style="font-size:12px;color:var(--text-muted);display:flex;align-items:center;gap:5px;">
+                <span style="width:10px;height:10px;border-radius:50%;background:var(--primary);display:inline-block;"></span> Revenue
+              </span>
+              <span style="font-size:12px;color:var(--text-muted);display:flex;align-items:center;gap:5px;">
+                <span style="width:10px;height:10px;border-radius:50%;background:var(--accent);display:inline-block;"></span> Expenses
+              </span>
+            </div>
+          </div>
+          <div id="chart-revenue"></div>
+        </div>
+      </div>
+
+      <!-- Traffic Sources -->
+      <div class="col-12 col-xl-4 animate-in animate-delay-4">
+        <div class="card-custom h-100">
+          <div class="section-header">
+            <div class="section-title">Traffic Sources</div>
+          </div>
+          <div id="chart-traffic" style="margin-bottom:20px;"></div>
+          <div id="trafficBars"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Products + Transactions Row -->
+    <div class="row g-3 mb-4">
+      <!-- Top Products -->
+      <div class="col-12 col-xl-7 animate-in animate-delay-3">
+        <div class="card-custom h-100">
+          <div class="section-header">
+            <div class="section-title">Top Products</div>
+            <a href="products.html" class="section-link">View All <i class="bi bi-arrow-right"></i></a>
+          </div>
+          <div class="table-wrapper">
+            <table class="table-custom" id="productsTable">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Sales</th>
+                  <th>Revenue</th>
+                  <th>Growth</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="productsTableBody">
+                <!-- JS renders here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Transactions -->
+      <div class="col-12 col-xl-5 animate-in animate-delay-4">
+        <div class="card-custom h-100">
+          <div class="section-header">
+            <div class="section-title">Recent Transactions</div>
+            <a href="orders.html" class="section-link">View All <i class="bi bi-arrow-right"></i></a>
+          </div>
+          <div id="transactionsList">
+            <!-- JS renders here -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Team + Notifications Row -->
+    <div class="row g-3">
+      <!-- Team Members -->
+      <div class="col-12 col-md-6 col-xl-5 animate-in animate-delay-3">
+        <div class="card-custom h-100">
+          <div class="section-header">
+            <div class="section-title">Team Members</div>
+            <a href="users.html" class="section-link">Manage <i class="bi bi-arrow-right"></i></a>
+          </div>
+          <div id="teamList">
+            <!-- JS renders here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Notifications Feed -->
+      <div class="col-12 col-md-6 col-xl-4 animate-in animate-delay-4">
+        <div class="card-custom h-100">
+          <div class="section-header">
+            <div class="section-title">Alerts & Notifications</div>
+            <span class="badge rounded-pill" style="background:var(--primary-soft);color:var(--primary);font-size:11px;" id="notifCount"></span>
+          </div>
+          <div id="notifList">
+            <!-- JS renders here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Stats Mini -->
+      <div class="col-12 col-xl-3 animate-in animate-delay-5">
+        <div class="card-custom h-100" style="background:linear-gradient(135deg,var(--primary),#7c3aed);border:none;">
+          <div style="color:rgba(255,255,255,0.7);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:20px;">This Month</div>
+          <div style="color:#fff;font-family:var(--font-head);font-size:40px;font-weight:800;letter-spacing:-2px;margin-bottom:4px;" id="miniRevenue">—</div>
+          <div style="color:rgba(255,255,255,0.7);font-size:13px;margin-bottom:24px;">Total Revenue</div>
+
+          <div style="background:rgba(255,255,255,0.12);border-radius:10px;padding:14px;margin-bottom:12px;">
+            <div style="color:rgba(255,255,255,0.6);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.7px;margin-bottom:4px;">Active Users</div>
+            <div style="color:#fff;font-family:var(--font-head);font-size:22px;font-weight:800;" id="miniUsers">—</div>
+          </div>
+
+          <div style="background:rgba(255,255,255,0.12);border-radius:10px;padding:14px;">
+            <div style="color:rgba(255,255,255,0.6);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.7px;margin-bottom:4px;">Conversion Rate</div>
+            <div style="color:#fff;font-family:var(--font-head);font-size:22px;font-weight:800;" id="miniConv">—</div>
+          </div>
+
+          <div style="margin-top:20px;display:flex;align-items:center;gap:8px;">
+            <div style="width:6px;height:6px;border-radius:50%;background:#4ade80;animation:pulse 1.5s infinite;"></div>
+            <span style="color:rgba(255,255,255,0.6);font-size:12px;">Live data feed active</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="dashboard-footer">
+    <span>© 2024 <strong>NexaCore Analytics</strong> — Customized Mazer Dashboard</span>
+    <span>Built by <strong>lasyagovindwar</strong> · Bootstrap 5 + ApexCharts</span>
+  </footer>
+
+</div>
+
+<!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- ApexCharts -->
+<script src="https://cdn.jsdelivr.net/npm/apexcharts@3.49.0/dist/apexcharts.min.js"></script>
+
+<script>
+// =============================================
+//   NEXACORE DASHBOARD — main.js
+//   Loads data from data.json, renders UI
+// =============================================
+
+(async function () {
+  /* -----------------------------------------------
+     1. LOAD DATA
+  ----------------------------------------------- */
+  let DATA;
+  try {
+    const res = await fetch('assets/data/data.json');
+    DATA = await res.json();
+  } catch (e) {
+    // Inline fallback if file not served
+    DATA = window._FALLBACK_DATA || {};
+    console.warn('Could not load data.json, using fallback');
+  }
+
+  /* -----------------------------------------------
+     2. HELPERS
+  ----------------------------------------------- */
+  const fmt = {
+    currency: v => '$' + (v >= 1_000_000
+      ? (v/1_000_000).toFixed(2)+'M'
+      : v >= 1_000 ? (v/1_000).toFixed(1)+'K' : v),
+    number: v => v.toLocaleString(),
+    pct: v => (v > 0 ? '+' : '') + v.toFixed(1) + '%',
+  };
+
+  const $ = id => document.getElementById(id);
+
+  /* -----------------------------------------------
+     3. SIDEBAR TOGGLE
+  ----------------------------------------------- */
+  const sidebar = $('sidebar');
+  const overlay = $('sidebarOverlay');
+  const toggleBtn = $('sidebarToggle');
+  let isMobile = window.innerWidth <= 1024;
+
+  toggleBtn.addEventListener('click', () => {
+    if (isMobile) {
+      sidebar.classList.toggle('mobile-open');
+      overlay.classList.toggle('active');
+    } else {
+      sidebar.classList.toggle('collapsed');
+      document.body.classList.toggle('sidebar-collapsed');
+    }
+  });
+
+  overlay.addEventListener('click', () => {
+    sidebar.classList.remove('mobile-open');
+    overlay.classList.remove('active');
+  });
+
+  window.addEventListener('resize', () => {
+    isMobile = window.innerWidth <= 1024;
+  });
+
+  /* -----------------------------------------------
+     4. DARK MODE
+  ----------------------------------------------- */
+  const themeToggle = $('themeToggle');
+  const themeIcon = $('themeIcon');
+  const html = document.documentElement;
+
+  const storedTheme = localStorage.getItem('nc_theme') || 'light';
+  html.setAttribute('data-theme', storedTheme);
+  themeIcon.className = storedTheme === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-fill';
+
+  themeToggle.addEventListener('click', () => {
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    themeIcon.className = next === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-fill';
+    localStorage.setItem('nc_theme', next);
+    // Re-render charts on theme change
+    renderCharts();
+  });
+
+  /* -----------------------------------------------
+     5. STAT CARDS
+  ----------------------------------------------- */
+  function renderStatCards () {
+    const s = DATA.stats;
+    const cards = [
+      {
+        label: 'Total Revenue', value: fmt.currency(s.totalRevenue),
+        trend: fmt.pct(s.revenueGrowth), up: s.revenueGrowth >= 0,
+        icon: 'bi-currency-dollar', variant: 'primary',
+        sub: 'vs last month'
+      },
+      {
+        label: 'Total Users', value: fmt.number(s.totalUsers),
+        trend: fmt.pct(s.usersGrowth), up: s.usersGrowth >= 0,
+        icon: 'bi-people-fill', variant: 'success',
+        sub: 'registered accounts'
+      },
+      {
+        label: 'Active Projects', value: fmt.number(s.activeProjects),
+        trend: fmt.pct(s.projectsGrowth), up: s.projectsGrowth >= 0,
+        icon: 'bi-kanban-fill', variant: 'warning',
+        sub: 'ongoing this month'
+      },
+      {
+        label: 'Conversion Rate', value: s.conversionRate.toFixed(2) + '%',
+        trend: fmt.pct(s.conversionGrowth), up: s.conversionGrowth >= 0,
+        icon: 'bi-graph-up-arrow', variant: 'danger',
+        sub: 'avg session conversion'
+      },
+    ];
+
+    const container = $('statCards');
+    container.innerHTML = '';
+
+    cards.forEach((c, i) => {
+      const col = document.createElement('div');
+      col.className = `col-6 col-lg-3 animate-in animate-delay-${i+1}`;
+      col.innerHTML = `
+        <div class="stat-card ${c.variant}">
+          <div class="stat-icon-wrap ${c.variant}">
+            <i class="bi ${c.icon}"></i>
+          </div>
+          <div class="stat-label">${c.label}</div>
+          <div class="stat-value">${c.value}</div>
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="stat-trend ${c.up ? 'up' : 'down'}">
+              <i class="bi ${c.up ? 'bi-arrow-up-short' : 'bi-arrow-down-short'}"></i>
+              ${c.trend}
+            </span>
+            <span style="font-size:11.5px;color:var(--text-muted);">${c.sub}</span>
+          </div>
+        </div>`;
+      container.appendChild(col);
+    });
+  }
+
+  /* -----------------------------------------------
+     6. CHARTS
+  ----------------------------------------------- */
+  let revenueChart, trafficChart;
+
+  function getChartColors () {
+    const dark = html.getAttribute('data-theme') === 'dark';
+    return {
+      text: dark ? '#9090a8' : '#7b7c8d',
+      border: dark ? '#232335' : '#e9eaf2',
+      card: dark ? '#161628' : '#ffffff',
+    };
+  }
+
+  function renderCharts () {
+    const { text, border, card } = getChartColors();
+    const rc = DATA.revenueChart;
+
+    // Destroy previous instances
+    if (revenueChart) { revenueChart.destroy(); }
+    if (trafficChart)  { trafficChart.destroy(); }
+
+    // Revenue Chart
+    revenueChart = new ApexCharts($('chart-revenue'), {
+      chart: {
+        type: 'area',
+        height: 300,
+        toolbar: { show: false },
+        animations: { enabled: true, easing: 'easeinout', speed: 600 },
+        background: 'transparent',
+        fontFamily: 'DM Sans, sans-serif',
+      },
+      series: [
+        { name: 'Revenue', data: rc.revenue },
+        { name: 'Expenses', data: rc.expenses },
+      ],
+      xaxis: {
+        categories: rc.labels,
+        labels: { style: { colors: text, fontSize: '12px', fontFamily: 'DM Sans' } },
+        axisBorder: { show: false },
+        axisTicks: { show: false },
+      },
+      yaxis: {
+        labels: {
+          style: { colors: text, fontSize: '11px' },
+          formatter: v => '$' + (v/1000).toFixed(0) + 'K',
+        },
+      },
+      grid: {
+        borderColor: border,
+        strokeDashArray: 4,
+        xaxis: { lines: { show: false } },
+      },
+      colors: ['#5b4cff', '#00d4aa'],
+      fill: {
+        type: 'gradient',
+        gradient: {
+          shadeIntensity: 1,
+          opacityFrom: 0.35,
+          opacityTo: 0.02,
+          stops: [0, 95],
+        },
+      },
+      stroke: { curve: 'smooth', width: 2.5 },
+      markers: { size: 0 },
+      tooltip: {
+        theme: html.getAttribute('data-theme') === 'dark' ? 'dark' : 'light',
+        y: { formatter: v => '$' + (v/1000).toFixed(1) + 'K' },
+      },
+      legend: { show: false },
+    });
+    revenueChart.render();
+
+    // Donut Traffic Chart
+    const traffic = DATA.trafficSources;
+    trafficChart = new ApexCharts($('chart-traffic'), {
+      chart: {
+        type: 'donut',
+        height: 240,
+        toolbar: { show: false },
+        background: 'transparent',
+        fontFamily: 'DM Sans, sans-serif',
+      },
+      series: traffic.map(t => t.percentage),
+      labels: traffic.map(t => t.source),
+      colors: traffic.map(t => t.color),
+      dataLabels: { enabled: false },
+      legend: { show: false },
+      plotOptions: {
+        pie: {
+          donut: {
+            size: '72%',
+            labels: {
+              show: true,
+              total: {
+                show: true,
+                label: 'Total',
+                color: text,
+                fontSize: '12px',
+                fontWeight: 600,
+                formatter: () => '100%'
+              },
+              value: {
+                color: html.getAttribute('data-theme') === 'dark' ? '#f0f0ff' : '#111128',
+                fontSize: '22px',
+                fontWeight: 800,
+                fontFamily: 'Sora',
+              }
+            }
+          }
+        }
+      },
+      stroke: { width: 0 },
+      tooltip: {
+        theme: html.getAttribute('data-theme') === 'dark' ? 'dark' : 'light',
+        y: { formatter: v => v + '%' },
+      },
+    });
+    trafficChart.render();
+  }
+
+  /* -----------------------------------------------
+     7. TRAFFIC SOURCE BARS
+  ----------------------------------------------- */
+  function renderTrafficBars () {
+    const container = $('trafficBars');
+    container.innerHTML = DATA.trafficSources.map(t => `
+      <div class="traffic-item">
+        <div class="traffic-label-row">
+          <span class="traffic-label">${t.source}</span>
+          <span class="traffic-pct">${t.percentage}%</span>
+        </div>
+        <div class="traffic-bar">
+          <div class="traffic-bar-fill" style="width:0%;background:${t.color};" data-width="${t.percentage}"></div>
+        </div>
+      </div>
+    `).join('');
+
+    // Animate bars after render
+    requestAnimationFrame(() => {
+      container.querySelectorAll('.traffic-bar-fill').forEach(el => {
+        setTimeout(() => { el.style.width = el.dataset.width + '%'; }, 300);
+      });
+    });
+  }
+
+  /* -----------------------------------------------
+     8. TOP PRODUCTS TABLE
+  ----------------------------------------------- */
+  function renderProducts () {
+    const tbody = $('productsTableBody');
+    tbody.innerHTML = DATA.topProducts.map(p => `
+      <tr>
+        <td>
+          <div class="product-name">${p.name}</div>
+          <div class="product-cat">${p.category}</div>
+        </td>
+        <td>
+          <span class="font-mono" style="font-size:13px;">${fmt.number(p.sales)}</span>
+        </td>
+        <td>
+          <span class="font-mono amount-cell">${fmt.currency(p.revenue)}</span>
+        </td>
+        <td>
+          <span class="${p.growth >= 0 ? 'growth-positive' : 'growth-negative'}" style="font-size:13px;font-weight:600;">
+            <i class="bi ${p.growth >= 0 ? 'bi-arrow-up-short' : 'bi-arrow-down-short'}"></i>
+            ${Math.abs(p.growth)}%
+          </span>
+        </td>
+        <td>
+          <span class="status-badge ${p.status}">${p.status.charAt(0).toUpperCase()+p.status.slice(1)}</span>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  /* -----------------------------------------------
+     9. RECENT TRANSACTIONS
+  ----------------------------------------------- */
+  function renderTransactions () {
+    const container = $('transactionsList');
+    container.innerHTML = DATA.recentTransactions.map(t => `
+      <div style="display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:var(--radius-sm);transition:background var(--transition);cursor:pointer;"
+           onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background='transparent'">
+        <div class="avatar-chip" style="background:${t.color};">${t.avatar}</div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:13px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.client}</div>
+          <div style="font-size:11.5px;color:var(--text-muted);">${t.id} · ${t.type}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0;">
+          <div style="font-family:var(--font-mono);font-size:13px;font-weight:600;color:var(--text-primary);">$${(t.amount/1000).toFixed(1)}K</div>
+          <span class="status-badge ${t.status}" style="font-size:10px;padding:2px 7px;">${t.status.charAt(0).toUpperCase()+t.status.slice(1)}</span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  /* -----------------------------------------------
+     10. TEAM MEMBERS
+  ----------------------------------------------- */
+  function renderTeam () {
+    const container = $('teamList');
+    container.innerHTML = DATA.teamMembers.map(m => `
+      <div class="team-card">
+        <div class="team-avatar" style="background:${m.color};">
+          ${m.avatar}
+          ${m.online ? '<span class="online-dot"></span>' : ''}
+        </div>
+        <div class="team-info">
+          <div class="team-name">${m.name}</div>
+          <div class="team-role">${m.role}</div>
+        </div>
+        <div class="team-meta">
+          <div class="team-tasks">${m.tasks}</div>
+          <div class="team-tasks-label">Tasks</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  /* -----------------------------------------------
+     11. NOTIFICATIONS
+  ----------------------------------------------- */
+  function renderNotifications () {
+    const container = $('notifList');
+    const count = $('notifCount');
+    count.textContent = DATA.notifications.length;
+
+    container.innerHTML = DATA.notifications.map(n => `
+      <div class="notif-item">
+        <div class="notif-icon ${n.type}">
+          <i class="bi ${n.icon}"></i>
+        </div>
+        <div>
+          <div class="notif-text">${n.message}</div>
+          <div class="notif-time">${n.time}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  /* -----------------------------------------------
+     12. MINI STATS CARD
+  ----------------------------------------------- */
+  function renderMiniStats () {
+    const s = DATA.stats;
+    $('miniRevenue').textContent = fmt.currency(s.totalRevenue);
+    $('miniUsers').textContent = fmt.number(s.totalUsers);
+    $('miniConv').textContent = s.conversionRate.toFixed(2) + '%';
+  }
+
+  /* -----------------------------------------------
+     13. ANIMATE NUMBER COUNTERS
+  ----------------------------------------------- */
+  function animateCounters () {
+    document.querySelectorAll('.stat-value').forEach(el => {
+      const original = el.textContent.trim();
+      // Simple fade-in effect instead of numeric counter (already formatted strings)
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(8px)';
+      setTimeout(() => {
+        el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+        el.style.opacity = '1';
+        el.style.transform = 'translateY(0)';
+      }, 200);
+    });
+  }
+
+  /* -----------------------------------------------
+     14. INITIALISE ALL
+  ----------------------------------------------- */
+  renderStatCards();
+  renderProducts();
+  renderTransactions();
+  renderTeam();
+  renderNotifications();
+  renderMiniStats();
+  renderTrafficBars();
+  renderCharts();
+  setTimeout(animateCounters, 100);
+
+  // Pulse animation for live dot
+  const style = document.createElement('style');
+  style.textContent = `
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.3); }
+    }
+  `;
+  document.head.appendChild(style);
+
+})();
+</script>
+</body>
+</html>

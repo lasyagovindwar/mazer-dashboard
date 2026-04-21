@@ -1,0 +1,55 @@
+{
+  "company": {
+    "name": "NexaCore Analytics",
+    "tagline": "Smart Decisions. Faster Growth.",
+    "logo": "NC"
+  },
+  "stats": {
+    "totalRevenue": 847250,
+    "revenueGrowth": 12.4,
+    "totalUsers": 24891,
+    "usersGrowth": 8.7,
+    "activeProjects": 142,
+    "projectsGrowth": 5.2,
+    "conversionRate": 3.68,
+    "conversionGrowth": -0.3
+  },
+  "revenueChart": {
+    "labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+    "revenue": [52000, 61000, 58000, 71000, 68000, 82000, 79000, 91000, 88000, 97000, 103000, 115000],
+    "expenses": [38000, 42000, 39000, 47000, 51000, 55000, 49000, 61000, 58000, 63000, 69000, 72000]
+  },
+  "topProducts": [
+    { "id": 1, "name": "Enterprise Suite Pro", "category": "Software", "sales": 1248, "revenue": 312000, "growth": 14.2, "status": "active" },
+    { "id": 2, "name": "Analytics Dashboard", "category": "SaaS", "sales": 986, "revenue": 197200, "growth": 22.8, "status": "active" },
+    { "id": 3, "name": "Data Pipeline API", "category": "API", "sales": 743, "revenue": 148600, "growth": 9.1, "status": "active" },
+    { "id": 4, "name": "Reporting Module", "category": "Add-on", "sales": 621, "revenue": 93150, "growth": -2.4, "status": "warning" },
+    { "id": 5, "name": "Mobile SDK", "category": "SDK", "sales": 512, "revenue": 76800, "growth": 31.5, "status": "active" }
+  ],
+  "recentTransactions": [
+    { "id": "TXN-9841", "client": "Acme Corp", "avatar": "AC", "color": "#6366f1", "amount": 12400, "date": "2024-04-20", "status": "completed", "type": "Subscription" },
+    { "id": "TXN-9842", "client": "Bright Technologies", "avatar": "BT", "color": "#10b981", "amount": 8750, "date": "2024-04-20", "status": "pending", "type": "License" },
+    { "id": "TXN-9843", "client": "Delta Systems", "avatar": "DS", "color": "#f59e0b", "amount": 3200, "date": "2024-04-19", "status": "completed", "type": "Support" },
+    { "id": "TXN-9844", "client": "Horizon Media", "avatar": "HM", "color": "#ef4444", "amount": 19800, "date": "2024-04-19", "status": "failed", "type": "Subscription" },
+    { "id": "TXN-9845", "client": "Pulse Analytics", "avatar": "PA", "color": "#8b5cf6", "amount": 6500, "date": "2024-04-18", "status": "completed", "type": "License" },
+    { "id": "TXN-9846", "client": "Summit Labs", "avatar": "SL", "color": "#06b6d4", "amount": 4100, "date": "2024-04-18", "status": "pending", "type": "API Credits" }
+  ],
+  "teamMembers": [
+    { "id": 1, "name": "Lasya Govindwar", "role": "Full Stack Lead", "avatar": "LG", "color": "#6366f1", "tasks": 12, "projects": 4, "online": true },
+    { "id": 2, "name": "Arjun Mehta", "role": "Frontend Developer", "avatar": "AM", "color": "#10b981", "tasks": 8, "projects": 3, "online": true },
+    { "id": 3, "name": "Priya Sharma", "role": "UI/UX Designer", "avatar": "PS", "color": "#f59e0b", "tasks": 15, "projects": 5, "online": false },
+    { "id": 4, "name": "Ravi Kumar", "role": "Backend Engineer", "avatar": "RK", "color": "#ef4444", "tasks": 10, "projects": 3, "online": true }
+  ],
+  "notifications": [
+    { "type": "success", "icon": "bi-check-circle-fill", "message": "Deployment to production successful", "time": "2 min ago" },
+    { "type": "warning", "icon": "bi-exclamation-triangle-fill", "message": "Server CPU usage above 80%", "time": "15 min ago" },
+    { "type": "info", "icon": "bi-info-circle-fill", "message": "New user registration spike detected", "time": "1 hour ago" },
+    { "type": "danger", "icon": "bi-x-circle-fill", "message": "Payment gateway timeout — TXN-9844", "time": "2 hours ago" }
+  ],
+  "trafficSources": [
+    { "source": "Organic Search", "percentage": 42, "color": "#6366f1" },
+    { "source": "Direct", "percentage": 28, "color": "#10b981" },
+    { "source": "Referral", "percentage": 18, "color": "#f59e0b" },
+    { "source": "Social Media", "percentage": 12, "color": "#ef4444" }
+  ]
+}
